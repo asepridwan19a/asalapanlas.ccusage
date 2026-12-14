@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Asalapanlas.CcUsage.Wpf</RootNamespace>
+    <AssemblyName>ASalapanlas.CcUsage</AssemblyName>
+    <Product>ASalapanlas CcUsage</Product>
+    <Company>ASalapanlas</Company>
+    <Description>Daily ccusage usage viewer</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\asalapanlas.ccusage.shared\asalapanlas.ccusage.shared.csproj" />
+    <ProjectReference Include="..\asalapanlas.ccusage.application\asalapanlas.ccusage.application.csproj" />
+    <ProjectReference Include="..\asalapanlas.ccusage.infrastructure\asalapanlas.ccusage.infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="ccusage.config.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

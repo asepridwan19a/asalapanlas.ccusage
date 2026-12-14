@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="asalapanlas.ccusage.application/asalapanlas.ccusage.application.csproj" />
+  <Project Path="asalapanlas.ccusage.infrastructure/asalapanlas.ccusage.infrastructure.csproj" />
+  <Project Path="asalapanlas.ccusage.shared/asalapanlas.ccusage.shared.csproj" />
+  <Project Path="asalapanlas.ccusage.tests/asalapanlas.ccusage.tests.csproj" />
+  <Project Path="asalapanlas.ccusage.wpf/asalapanlas.ccusage.wpf.csproj" />
+</Solution>

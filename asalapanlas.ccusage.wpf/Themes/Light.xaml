@@ -1,0 +1,52 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System.Windows;assembly=PresentationFramework">
+    <!-- Light palette. Keys must match the other theme file. -->
+
+    <!-- App palette used by the custom styles -->
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F4F6FA" />
+    <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="InputBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="GroupHeaderBrush" Color="#F8FAFC" />
+    <SolidColorBrush x:Key="CategoryHeaderBrush" Color="#DBEAFE" />
+    <SolidColorBrush x:Key="CategoryHeaderTextBrush" Color="#1E3A8A" />
+    <SolidColorBrush x:Key="BorderLineBrush" Color="#E3E7EE" />
+    <SolidColorBrush x:Key="ButtonBorderBrush" Color="#D1D5DB" />
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#1F2937" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#6B7280" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#2563EB" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#DC2626" />
+    <SolidColorBrush x:Key="ErrorBackgroundBrush" Color="#FEF2F2" />
+    <SolidColorBrush x:Key="ErrorBorderBrush" Color="#FCA5A5" />
+
+    <SolidColorBrush x:Key="HighlightBrush" Color="#DBEAFE" />
+    <SolidColorBrush x:Key="HighlightTextBrush" Color="#1E3A8A" />
+
+    <!-- Windows system colors. Standard controls (TreeView, ComboBox, popups, selection) read these,
+         so overriding them is what makes every control follow the theme. -->
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowTextBrushKey}" Color="#1F2937" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#F3F4F6" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="#1F2937" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlLightBrushKey}" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlLightLightBrushKey}" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlDarkBrushKey}" Color="#D1D5DB" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlDarkDarkBrushKey}" Color="#D1D5DB" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.GrayTextBrushKey}" Color="#6B7280" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#DBEAFE" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#1F2937" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#DBEAFE" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#1F2937" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.HotTrackBrushKey}" Color="#DBEAFE" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.MenuBrushKey}" Color="#F3F4F6" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.MenuTextBrushKey}" Color="#1F2937" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.InfoBrushKey}" Color="#F3F4F6" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.InfoTextBrushKey}" Color="#1F2937" />
+    <!-- Group colors: one accent per model group, reused in the tree (agent rows and model rows). -->
+    <SolidColorBrush x:Key="GroupAgentBrush" Color="#DBEAFE" />
+    <SolidColorBrush x:Key="GroupAgentTextBrush" Color="#1E3A8A" />
+    <SolidColorBrush x:Key="GroupDayBrush" Color="#DCFCE7" />
+    <SolidColorBrush x:Key="GroupDayTextBrush" Color="#14532D" />
+    <SolidColorBrush x:Key="GroupModelBrush" Color="#FEF3C7" />
+    <SolidColorBrush x:Key="GroupModelTextBrush" Color="#78350F" />
+</ResourceDictionary>

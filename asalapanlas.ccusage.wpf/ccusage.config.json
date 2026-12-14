@@ -1,0 +1,8 @@
+{
+  "columns": 300,
+  "timezone": "Asia/Jakarta",
+  "offline": true,
+  "breakdown": true,
+  "byAgent": true,
+  "extraArguments": []
+}

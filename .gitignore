@@ -1,0 +1,51 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+[Ll]og/
+[Ll]ogs/
+*.dll
+*.exe
+*.pdb
+*.cache
+*.tmp
+*.user
+*.suo
+*.userprefs
+
+# Visual Studio
+.vs/
+*.rsuser
+*.sln.docstates
+*.VC.db
+*.VC.VC.opendb
+*.ncrunchsolution
+*.ncrunch*
+TestResults/
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Rider / VS Code
+.idea/
+.vscode/
+*.DotSettings.user
+
+# Generated scan reports (sample output is kept)
+# *.json
+
+# OS files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ccusage app
+# Saved scan results (default name: ccusage-daily_<timestamp>.json).
+ccusage-daily_*.json
