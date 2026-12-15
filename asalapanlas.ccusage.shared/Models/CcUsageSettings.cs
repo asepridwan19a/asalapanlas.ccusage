@@ -25,5 +25,9 @@ namespace Asalapanlas.CcUsage.Shared.Models
         /// <summary>Extra CLI options for future ccusage flags, for example <c>--mode=calculate</c>. Each entry is one token.</summary>
         [JsonPropertyName("extraArguments")]
         public IReadOnlyList<string> ExtraArguments { get; init; } = [];
+
+        /// <summary>Settings for merging commandcode.ai logs into the scan result. Enabled by default.</summary>
+        [JsonPropertyName("commandCode")]
+        public CommandCodeSettings CommandCode { get; init; } = new();
     }
 }

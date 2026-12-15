@@ -40,7 +40,7 @@ public partial class App : System.Windows.Application
         var runner = new ProcessRunner();
         var reports = new UsageReportService();
         var installer = new CcUsageInstaller(runner, CcUsageInstaller.DefaultInstallDirectory);
-        var scanService = new UsageScanService(installer, new CcUsageCommandBuilder(), runner, reports);
+        var scanService = new UsageScanService(installer, new CcUsageCommandBuilder(), runner, reports, new CommandCodeUsageService());
 
         var viewModel = new MainViewModel(
             scanService,

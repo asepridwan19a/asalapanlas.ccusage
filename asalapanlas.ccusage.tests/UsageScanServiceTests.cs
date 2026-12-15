@@ -42,8 +42,54 @@ public sealed class UsageScanServiceTests
         await Assert.ThrowsAsync<InvalidDataException>(() => service.RunAsync(Range, new CcUsageSettings(), null, CancellationToken.None));
     }
 
-    private static UsageScanService Create(FakeRunner runner)
-        => new(new FakeInstaller(), new CcUsageCommandBuilder(), runner, new UsageReportService());
+    [Fact]
+    public async Task RunAsync_CommandCodeEnabled_MergesRowsIntoResult()
+    {
+        var extra = new DailyUsage
+        {
+            Period = "2026-12-01",
+            Agent = "Command Code",
+            Agents = [new AgentBreakdown { Agent = "Command Code", ModelBreakdowns = [new ModelBreakdown { ModelName = "deepseek/deepseek-v4-pro", InputTokens = 10, OutputTokens = 2, Cost = 0.5 }] }],
+            ModelBreakdowns = [new ModelBreakdown { ModelName = "deepseek/deepseek-v4-pro", InputTokens = 10, OutputTokens = 2, Cost = 0.5 }],
+            InputTokens = 10,
+            OutputTokens = 2,
+            TotalCost = 0.5
+        };
+        var service = Create(new FakeRunner(new ProcessResult(0, SampleJson.Full, string.Empty)), new FakeCommandCode([extra]));
+
+        var outcome = await service.RunAsync(Range, new CcUsageSettings(), null, CancellationToken.None);
+
+        Assert.Equal(2, outcome.Report.Daily!.Count);
+        var first = outcome.Report.Daily![0];
+        Assert.Equal(2, first.Agents!.Count);
+        Assert.Equal(2.18381447 + 0.5, first.TotalCost!.Value, 6);
+    }
+
+    [Fact]
+    public async Task RunAsync_CommandCodeDisabled_DoesNotReadLogs()
+    {
+        var service = Create(new FakeRunner(new ProcessResult(0, SampleJson.Full, string.Empty)), new ThrowingCommandCode());
+        var settings = new CcUsageSettings { CommandCode = new CommandCodeSettings { Enabled = false } };
+
+        var outcome = await service.RunAsync(Range, settings, null, CancellationToken.None);
+
+        Assert.Equal(2, outcome.Report.Daily!.Count);
+    }
+
+    private sealed class ThrowingCommandCode : ICommandCodeUsageService
+    {
+        public Task<IReadOnlyList<DailyUsage>> ReadDailyAsync(UsageScanRequest request, CcUsageSettings settings, CancellationToken cancellationToken)
+            => throw new InvalidOperationException("CommandCode must not be read when disabled.");
+    }
+
+    private static UsageScanService Create(FakeRunner runner, ICommandCodeUsageService? commandCode = null)
+        => new(new FakeInstaller(), new CcUsageCommandBuilder(), runner, new UsageReportService(), commandCode ?? new FakeCommandCode([]));
+
+    private sealed class FakeCommandCode(IReadOnlyList<DailyUsage> rows) : ICommandCodeUsageService
+    {
+        public Task<IReadOnlyList<DailyUsage>> ReadDailyAsync(UsageScanRequest request, CcUsageSettings settings, CancellationToken cancellationToken)
+            => Task.FromResult(rows);
+    }
 
     private sealed class FakeRunner(ProcessResult result) : IProcessRunner
     {
