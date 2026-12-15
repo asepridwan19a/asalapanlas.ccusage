@@ -4,5 +4,10 @@
   "offline": true,
   "breakdown": true,
   "byAgent": true,
-  "extraArguments": []
+  "extraArguments": [],
+  "modelGroups": [],
+  "commandCode": {
+    "enabled": true,
+    "projectsPath": ""
+  }
 }
