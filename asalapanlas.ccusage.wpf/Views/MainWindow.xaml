@@ -5,6 +5,7 @@
         xmlns:conv="clr-namespace:Asalapanlas.CcUsage.Wpf.Converters"
         xmlns:vm="clr-namespace:Asalapanlas.CcUsage.Wpf.ViewModels"
         Title="ASalapanlas CcUsage"
+        Icon="pack://application:,,,/Assets/app.ico"
         Width="1200" Height="800" MinWidth="1200" MinHeight="800"
         WindowStartupLocation="CenterScreen">
 
@@ -62,8 +63,8 @@
         <DockPanel Grid.Row="0" Margin="0,0,0,16">
             <CheckBox DockPanel.Dock="Right" IsChecked="{Binding IsDarkTheme}" VerticalAlignment="Center" Content="Dark theme" />
             <StackPanel>
-                <TextBlock Text="ASalapanlas CcUsage" FontSize="24" FontWeight="SemiBold" />
-                <TextBlock Text="Daily AI code usage by model" Style="{StaticResource MutedText}" FontSize="13" />
+                <TextBlock Text="ASalapanlas CCUsage" FontSize="24" FontWeight="SemiBold" />
+                <TextBlock Text="Daily AI usage by model and agent" Style="{StaticResource MutedText}" FontSize="13" />
             </StackPanel>
         </DockPanel>
 

@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -14,6 +14,7 @@
     <Product>ASalapanlas CcUsage</Product>
     <Company>ASalapanlas</Company>
     <Description>Daily ccusage usage viewer</Description>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -24,6 +25,10 @@
     <ProjectReference Include="..\asalapanlas.ccusage.shared\asalapanlas.ccusage.shared.csproj" />
     <ProjectReference Include="..\asalapanlas.ccusage.application\asalapanlas.ccusage.application.csproj" />
     <ProjectReference Include="..\asalapanlas.ccusage.infrastructure\asalapanlas.ccusage.infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
   </ItemGroup>
 
   <ItemGroup>
