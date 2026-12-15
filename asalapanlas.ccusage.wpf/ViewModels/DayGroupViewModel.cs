@@ -33,7 +33,7 @@ public sealed partial class DayGroupViewModel : ObservableObject
     public event EventHandler? ExpandedChanged;
 
     /// <summary>Rebuilds the visible agent groups and the day summary. Agent objects are reused so their expanded state survives.</summary>
-    public void Refresh(FilteredDay filtered)
+    public void Refresh(FilteredDay filtered, IReadOnlyList<string> modelGroups)
     {
         var existing = Agents.ToDictionary(a => a.Agent, StringComparer.Ordinal);
         Agents.Clear();
@@ -45,7 +45,7 @@ public sealed partial class DayGroupViewModel : ObservableObject
                 group.ExpandedChanged += (s, e) => ExpandedChanged?.Invoke(s, e);
             }
 
-            group.Refresh(agent);
+            group.Refresh(agent, modelGroups);
             Agents.Add(group);
         }
 

@@ -23,6 +23,7 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly List<DayGroupViewModel> _allDays = new();
     private CancellationTokenSource? _scanCts;
     private ScanOutcome? _lastOutcome;
+    private IReadOnlyList<string> _modelGroups = [];
     private bool _suppressSearch;
     private bool _suppressRowRebuild;
     private DateOnly _sinceDate;
@@ -247,6 +248,7 @@ public sealed partial class MainViewModel : ObservableObject
         try
         {
             var settings = await LoadSettingsAsync(_scanCts.Token);
+            _modelGroups = settings.ModelGroups;
             var request = new UsageScanRequest(SinceDate, UntilDate);
             var progress = new Progress<string>(text => ProgressText = text);
 
@@ -326,6 +328,7 @@ public sealed partial class MainViewModel : ObservableObject
         try
         {
             var outcome = await _reportService.LoadAsync(path, CancellationToken.None);
+            _modelGroups = (await LoadSettingsAsync(CancellationToken.None)).ModelGroups;
             ShowResult(outcome, $"Loaded from previous result: {path}", null);
             Status = $"Loaded previous result from {path}";
         }
@@ -410,7 +413,7 @@ public sealed partial class MainViewModel : ObservableObject
                 continue;
             }
 
-            group.Refresh(filteredDay);
+            group.Refresh(filteredDay, _modelGroups);
             visible.Add(filteredDay);
             Days.Add(group);
         }
