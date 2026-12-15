@@ -32,14 +32,4 @@ public sealed class CcUsageSettingsValidatorTests
     {
         Assert.NotNull(CcUsageSettingsValidator.Validate(new CcUsageSettings { Columns = 0 }));
     }
-
-    [Theory]
-    [InlineData("Local AI/gateway")]
-    [InlineData(" ")]
-    public void Validate_InvalidModelGroup_ReturnsError(string group)
-    {
-        var settings = new CcUsageSettings { ModelGroups = [group] };
-
-        Assert.NotNull(CcUsageSettingsValidator.Validate(settings));
-    }
 }

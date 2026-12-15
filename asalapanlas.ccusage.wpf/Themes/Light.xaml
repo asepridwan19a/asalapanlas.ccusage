@@ -42,11 +42,5 @@
     <SolidColorBrush x:Key="{x:Static SystemColors.MenuTextBrushKey}" Color="#1F2937" />
     <SolidColorBrush x:Key="{x:Static SystemColors.InfoBrushKey}" Color="#F3F4F6" />
     <SolidColorBrush x:Key="{x:Static SystemColors.InfoTextBrushKey}" Color="#1F2937" />
-    <!-- Group colors: one accent per model group, reused in the tree (agent rows and model rows). -->
-    <SolidColorBrush x:Key="GroupAgentBrush" Color="#DBEAFE" />
-    <SolidColorBrush x:Key="GroupAgentTextBrush" Color="#1E3A8A" />
-    <SolidColorBrush x:Key="GroupDayBrush" Color="#DCFCE7" />
-    <SolidColorBrush x:Key="GroupDayTextBrush" Color="#14532D" />
-    <SolidColorBrush x:Key="GroupModelBrush" Color="#FEF3C7" />
-    <SolidColorBrush x:Key="GroupModelTextBrush" Color="#78350F" />
+    <!-- Group colors: one accent per tree level (day, agent, model rows). -->
 </ResourceDictionary>

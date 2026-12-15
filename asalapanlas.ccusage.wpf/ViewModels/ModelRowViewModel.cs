@@ -1,4 +1,3 @@
-using Asalapanlas.CcUsage.Application.Services;
 using Asalapanlas.CcUsage.Shared.Models;
 
 namespace Asalapanlas.CcUsage.Wpf.ViewModels;
@@ -6,10 +5,10 @@ namespace Asalapanlas.CcUsage.Wpf.ViewModels;
 /// <summary>Level 3 of the tree: one model row under a day. Leaf node, no expand state.</summary>
 public sealed class ModelRowViewModel
 {
-    public ModelRowViewModel(ModelBreakdown model, IReadOnlyList<string> modelGroups)
+    public ModelRowViewModel(ModelBreakdown model)
     {
         Model = model;
-        ModelName = ModelDisplayNames.For(model.ModelName, modelGroups);
+        ModelName = model.ModelName ?? string.Empty;
     }
 
     public ModelBreakdown Model { get; }

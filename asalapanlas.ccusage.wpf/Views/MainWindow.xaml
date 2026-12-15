@@ -12,47 +12,109 @@
     <Window.Resources>
         <conv:BoolToVisibilityConverter x:Key="BoolToVisibility" />
         <conv:DateOnlyToDateTimeConverter x:Key="DateOnlyToDateTime" />
-        <!-- Column widths per table row. Each row has its own set so they can be tuned separately.
-             Keep the same column order in every set: Date, Agent, Model, Input, Output, Cache Create, Cache Read, Total, Cost. -->
 
         <!-- Height shared by every control in an advanced search row, so dropdowns and inputs line up. -->
         <system:Double x:Key="AdvRowHeight">32</system:Double>
-        <!-- Width of each Start/End date picker in the scan panel -->
+        <!-- Width of each Start/End date picker in the view panel -->
         <GridLength x:Key="DateFieldWidth">160</GridLength>
 
         <!-- Header row -->
         <GridLength x:Key="HeaderDateWidth">60</GridLength>
         <GridLength x:Key="HeaderAgentWidth">60</GridLength>
         <GridLength x:Key="HeaderModelWidth">250</GridLength>
-        <GridLength x:Key="HeaderNumWidth">120</GridLength>
-        <GridLength x:Key="HeaderCostWidth">100</GridLength>
 
         <!-- Row 1: day (date) -->
-        <GridLength x:Key="DayDateWidth">355</GridLength>
+        <GridLength x:Key="DayDateWidth">370</GridLength>
         <GridLength x:Key="DayAgentWidth">0</GridLength>
         <GridLength x:Key="DayModelWidth">0</GridLength>
-        <GridLength x:Key="DayNumWidth">120</GridLength>
-        <GridLength x:Key="DayCostWidth">100</GridLength>
 
         <!-- Row 2: agent -->
         <GridLength x:Key="AgentDateWidth">40</GridLength>
-        <GridLength x:Key="AgentAgentWidth">315</GridLength>
+        <GridLength x:Key="AgentAgentWidth">330</GridLength>
         <GridLength x:Key="AgentModelWidth">0</GridLength>
-        <GridLength x:Key="AgentNumWidth">120</GridLength>
-        <GridLength x:Key="AgentCostWidth">100</GridLength>
 
         <!-- Row 3: model -->
         <GridLength x:Key="ModelDateWidth">0</GridLength>
         <GridLength x:Key="ModelAgentWidth">90</GridLength>
-        <GridLength x:Key="ModelModelWidth">275</GridLength>
-        <GridLength x:Key="ModelNumWidth">120</GridLength>
-        <GridLength x:Key="ModelCostWidth">100</GridLength>
+        <GridLength x:Key="ModelModelWidth">280</GridLength>
+        <!-- Sort header for a numeric column. Two stacked triangles: up = Asc, down = Desc. The active one is highlighted. -->
+        <DataTemplate x:Key="SortHeaderTemplate" DataType="{x:Type vm:SortHeaderItem}">
+            <Button Background="Transparent" BorderThickness="0" Padding="0" Cursor="Hand" HorizontalAlignment="Right"
+                    Command="{Binding DataContext.SortCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                    CommandParameter="{Binding Column}">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" Style="{StaticResource MutedText}" VerticalAlignment="Center" />
+                    <StackPanel Margin="6,0,0,0" VerticalAlignment="Center">
+                        <Path Data="M 0 4 L 4 0 L 8 4 Z" Width="8" Height="4" Stretch="Fill">
+                            <Path.Style>
+                                <Style TargetType="Path">
+                                    <Setter Property="Fill" Value="{DynamicResource TextMutedBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Direction}" Value="Asc">
+                                            <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Path.Style>
+                        </Path>
+                        <Path Data="M 0 0 L 8 0 L 4 4 Z" Width="8" Height="4" Stretch="Fill" Margin="0,2,0,0">
+                            <Path.Style>
+                                <Style TargetType="Path">
+                                    <Setter Property="Fill" Value="{DynamicResource TextMutedBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Direction}" Value="Desc">
+                                            <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Path.Style>
+                        </Path>
+                    </StackPanel>
+                </StackPanel>
+            </Button>
+        </DataTemplate>
+        <!-- Same sort header, left-aligned, for the Date column. -->
+        <DataTemplate x:Key="SortHeaderLeftTemplate" DataType="{x:Type vm:SortHeaderItem}">
+            <Button Background="Transparent" BorderThickness="0" Padding="0" Cursor="Hand" HorizontalAlignment="Left"
+                    Command="{Binding DataContext.SortCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                    CommandParameter="{Binding Column}">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" Style="{StaticResource MutedText}" VerticalAlignment="Center" />
+                    <StackPanel Margin="6,0,0,0" VerticalAlignment="Center">
+                        <Path Data="M 0 4 L 4 0 L 8 4 Z" Width="8" Height="4" Stretch="Fill">
+                            <Path.Style>
+                                <Style TargetType="Path">
+                                    <Setter Property="Fill" Value="{DynamicResource TextMutedBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Direction}" Value="Asc">
+                                            <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Path.Style>
+                        </Path>
+                        <Path Data="M 0 0 L 8 0 L 4 4 Z" Width="8" Height="4" Stretch="Fill" Margin="0,2,0,0">
+                            <Path.Style>
+                                <Style TargetType="Path">
+                                    <Setter Property="Fill" Value="{DynamicResource TextMutedBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Direction}" Value="Desc">
+                                            <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Path.Style>
+                        </Path>
+                    </StackPanel>
+                </StackPanel>
+            </Button>
+        </DataTemplate>
     </Window.Resources>
 
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />  <!-- 0: header -->
-            <RowDefinition Height="Auto" />  <!-- 1: scan configuration -->
+            <RowDefinition Height="Auto" />  <!-- 1: view configuration -->
             <RowDefinition Height="Auto" />  <!-- 2: error banner -->
             <RowDefinition Height="Auto" />  <!-- 3: summary cards -->
             <RowDefinition Height="*" />     <!-- 4: results -->
@@ -68,13 +130,13 @@
             </StackPanel>
         </DockPanel>
 
-        <!-- Scan configuration -->
+        <!-- View configuration -->
         <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="0,0,0,16">
             <Grid>
                 <!-- Columns: label | input (stretches) | button. Date row and output row share the input and button columns,
                      so Start Date lines up with the output text box and End Date lines up with Browse. -->
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="140" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
@@ -97,18 +159,22 @@
                     <TextBlock Grid.Column="1" Text="to" VerticalAlignment="Center" Margin="10,0,10,0" Style="{StaticResource MutedText}" />
                     <DatePicker Grid.Column="2" SelectedDate="{Binding UntilDate, Converter={StaticResource DateOnlyToDateTime}, Mode=TwoWay}"
                                 ToolTip="End Date" IsEnabled="{Binding CanEditInputs}" />
+                    <CheckBox Grid.Column="3" Content="Save Result" IsChecked="{Binding SaveResult}"
+                              HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0,0,0" />
                 </Grid>
-                <Grid Grid.Row="0" Grid.Column="2" Margin="0,0,0,10" />
 
-                <TextBlock Grid.Row="1" Grid.Column="0" Text="Output JSON File" VerticalAlignment="Center" Margin="0,0,12,10" />
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Output JSON File" VerticalAlignment="Center" Margin="0,0,12,10"
+                           Visibility="{Binding SaveResult, Converter={StaticResource BoolToVisibility}}" />
                 <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding OutputFilePath, UpdateSourceTrigger=PropertyChanged}"
-                         Padding="8,6" Margin="0,0,10,10" IsEnabled="{Binding CanEditInputs}" />
+                         Padding="8,6" Margin="0,0,10,10" IsEnabled="{Binding CanEditInputs}"
+                         Visibility="{Binding SaveResult, Converter={StaticResource BoolToVisibility}}" />
                 <Button Grid.Row="1" Grid.Column="2" Content="Browse..." Style="{StaticResource SecondaryButton}"
-                        Command="{Binding BrowseOutputCommand}" Margin="0,0,0,10" />
+                        Command="{Binding BrowseOutputCommand}" Margin="0,0,0,10"
+                        Visibility="{Binding SaveResult, Converter={StaticResource BoolToVisibility}}" />
 
                 <StackPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Left">
-                    <Button Content="Scan" Style="{StaticResource PrimaryButton}" Width="110"
-                            Command="{Binding ScanCommand}" Margin="0,0,10,0" />
+                    <Button Content="View" Style="{StaticResource PrimaryButton}" Width="110"
+                            Command="{Binding ViewCommand}" Margin="0,0,10,0" />
                     <Button Content="Cancel" Style="{StaticResource SecondaryButton}" Width="110"
                             Command="{Binding CancelCommand}" Margin="0,0,10,0" />
                     <Button Content="Reset" Style="{StaticResource SecondaryButton}" Width="110"
@@ -236,29 +302,29 @@
                     </ItemsControl>
                 </Border>
 
-                <!-- Column header: fixed above the tree. Widths match the row templates below. -->
-                <Border DockPanel.Dock="Top" Margin="0,0,0,6" Padding="0,0,0,6" BorderBrush="{DynamicResource BorderLineBrush}" BorderThickness="0,0,0,1">
+                <!-- Column header: fixed above the tree. Widths match the row templates below. Numeric headers are sort buttons. -->
+                <Border DockPanel.Dock="Top" Margin="0,0,0,6" Padding="10,0,12,6" BorderBrush="{DynamicResource BorderLineBrush}" BorderThickness="0,0,0,1">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="{StaticResource HeaderDateWidth}" />
                             <ColumnDefinition Width="{StaticResource HeaderAgentWidth}" />
                             <ColumnDefinition Width="{StaticResource HeaderModelWidth}" />
-                            <ColumnDefinition Width="{StaticResource HeaderNumWidth}" />
-                            <ColumnDefinition Width="{StaticResource HeaderNumWidth}" />
-                            <ColumnDefinition Width="{StaticResource HeaderNumWidth}" />
-                            <ColumnDefinition Width="{StaticResource HeaderNumWidth}" />
-                            <ColumnDefinition Width="{StaticResource HeaderNumWidth}" />
-                            <ColumnDefinition Width="{StaticResource HeaderCostWidth}" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="Date" FontWeight="SemiBold" Style="{StaticResource MutedText}" Margin="0,0,12,0" />
+                        <ContentControl Grid.Column="0" Content="{Binding SortHeaders[0]}" ContentTemplate="{StaticResource SortHeaderLeftTemplate}" Margin="0,0,12,0" />
                         <TextBlock Grid.Column="1" Text="Agent" FontWeight="SemiBold" Style="{StaticResource MutedText}" Margin="0,0,12,0" />
                         <TextBlock Grid.Column="2" Text="Models" FontWeight="SemiBold" Style="{StaticResource MutedText}" Margin="0,0,12,0" />
-                        <TextBlock Grid.Column="3" Text="Input" FontWeight="SemiBold" Style="{StaticResource MutedText}" TextAlignment="Right" />
-                        <TextBlock Grid.Column="4" Text="Output" FontWeight="SemiBold" Style="{StaticResource MutedText}" TextAlignment="Right" />
-                        <TextBlock Grid.Column="5" Text="Cache Create" FontWeight="SemiBold" Style="{StaticResource MutedText}" TextAlignment="Right" />
-                        <TextBlock Grid.Column="6" Text="Cache Read" FontWeight="SemiBold" Style="{StaticResource MutedText}" TextAlignment="Right" />
-                        <TextBlock Grid.Column="7" Text="Total Tokens" FontWeight="SemiBold" Style="{StaticResource MutedText}" TextAlignment="Right" />
-                        <TextBlock Grid.Column="8" Text="Cost (USD)" FontWeight="SemiBold" Style="{StaticResource MutedText}" TextAlignment="Right" />
+                        <ContentControl Grid.Column="3" Content="{Binding SortHeaders[1]}" ContentTemplate="{StaticResource SortHeaderTemplate}" />
+                        <ContentControl Grid.Column="4" Content="{Binding SortHeaders[2]}" ContentTemplate="{StaticResource SortHeaderTemplate}" />
+                        <ContentControl Grid.Column="5" Content="{Binding SortHeaders[3]}" ContentTemplate="{StaticResource SortHeaderTemplate}" />
+                        <ContentControl Grid.Column="6" Content="{Binding SortHeaders[4]}" ContentTemplate="{StaticResource SortHeaderTemplate}" />
+                        <ContentControl Grid.Column="7" Content="{Binding SortHeaders[5]}" ContentTemplate="{StaticResource SortHeaderTemplate}" />
+                        <ContentControl Grid.Column="8" Content="{Binding SortHeaders[6]}" ContentTemplate="{StaticResource SortHeaderTemplate}" />
                     </Grid>
                 </Border>
 
@@ -275,7 +341,7 @@
                     <ListBox.Resources>
                         <!-- Level 1: a day. Date column only. Click to expand or collapse. -->
                         <DataTemplate DataType="{x:Type vm:DayGroupViewModel}">
-                            <Border Background="{DynamicResource GroupDayBrush}" CornerRadius="6" Padding="10,7" Margin="0,4,0,2">
+                            <Border Background="{DynamicResource CategoryHeaderBrush}" CornerRadius="6" Padding="10,7,12,7" Margin="0,4,0,2">
                                 <Border.InputBindings>
                                     <MouseBinding MouseAction="LeftClick" Command="{Binding ToggleCommand}" />
                                 </Border.InputBindings>
@@ -284,31 +350,31 @@
                                         <ColumnDefinition Width="{StaticResource DayDateWidth}" />
                                         <ColumnDefinition Width="{StaticResource DayAgentWidth}" />
                                         <ColumnDefinition Width="{StaticResource DayModelWidth}" />
-                                        <ColumnDefinition Width="{StaticResource DayNumWidth}" />
-                                        <ColumnDefinition Width="{StaticResource DayNumWidth}" />
-                                        <ColumnDefinition Width="{StaticResource DayNumWidth}" />
-                                        <ColumnDefinition Width="{StaticResource DayNumWidth}" />
-                                        <ColumnDefinition Width="{StaticResource DayNumWidth}" />
-                                        <ColumnDefinition Width="{StaticResource DayCostWidth}" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" FontWeight="Bold" Foreground="{DynamicResource GroupDayTextBrush}" TextWrapping="Wrap">
+                                    <TextBlock Grid.Column="0" FontWeight="Bold" Foreground="{DynamicResource CategoryHeaderTextBrush}" TextWrapping="Wrap">
                                         <Run Text="{Binding Marker, Mode=OneWay}" />
                                         <Run Text=" " />
                                         <Run Text="{Binding Period, Mode=OneWay}" />
                                     </TextBlock>
-                                    <TextBlock Grid.Column="3" Text="{Binding Summary.InputTokens, StringFormat={}{0:N0}}" TextAlignment="Right" Foreground="{DynamicResource GroupDayTextBrush}" />
-                                    <TextBlock Grid.Column="4" Text="{Binding Summary.OutputTokens, StringFormat={}{0:N0}}" TextAlignment="Right" Foreground="{DynamicResource GroupDayTextBrush}" />
-                                    <TextBlock Grid.Column="5" Text="{Binding Summary.CacheCreationTokens, StringFormat={}{0:N0}}" TextAlignment="Right" Foreground="{DynamicResource GroupDayTextBrush}" />
-                                    <TextBlock Grid.Column="6" Text="{Binding Summary.CacheReadTokens, StringFormat={}{0:N0}}" TextAlignment="Right" Foreground="{DynamicResource GroupDayTextBrush}" />
-                                    <TextBlock Grid.Column="7" Text="{Binding Summary.TotalTokens, StringFormat={}{0:N0}}" TextAlignment="Right" Foreground="{DynamicResource GroupDayTextBrush}" />
-                                    <TextBlock Grid.Column="8" Text="{Binding Summary.Cost, StringFormat={}{0:N2}}" TextAlignment="Right" Foreground="{DynamicResource GroupDayTextBrush}" />
+                                    <TextBlock Grid.Column="3" Text="{Binding Summary.InputTokens, StringFormat={}{0:N0}}" TextAlignment="Right" Foreground="{DynamicResource CategoryHeaderTextBrush}" />
+                                    <TextBlock Grid.Column="4" Text="{Binding Summary.OutputTokens, StringFormat={}{0:N0}}" TextAlignment="Right" Foreground="{DynamicResource CategoryHeaderTextBrush}" />
+                                    <TextBlock Grid.Column="5" Text="{Binding Summary.CacheCreationTokens, StringFormat={}{0:N0}}" TextAlignment="Right" Foreground="{DynamicResource CategoryHeaderTextBrush}" />
+                                    <TextBlock Grid.Column="6" Text="{Binding Summary.CacheReadTokens, StringFormat={}{0:N0}}" TextAlignment="Right" Foreground="{DynamicResource CategoryHeaderTextBrush}" />
+                                    <TextBlock Grid.Column="7" Text="{Binding Summary.TotalTokens, StringFormat={}{0:N0}}" TextAlignment="Right" Foreground="{DynamicResource CategoryHeaderTextBrush}" />
+                                    <TextBlock Grid.Column="8" Text="{Binding Summary.Cost, StringFormat={}{0:N2}}" TextAlignment="Right" Foreground="{DynamicResource CategoryHeaderTextBrush}" />
                                 </Grid>
                             </Border>
                         </DataTemplate>
 
                         <!-- Level 2: an agent under the day. Agent column. Click to expand or collapse. -->
                         <DataTemplate DataType="{x:Type vm:AgentGroupViewModel}">
-                            <Border Background="{DynamicResource GroupAgentBrush}" CornerRadius="6" Padding="10,5" Margin="0,2,0,2">
+                            <Border Padding="10,5,12,5" Margin="0,2,0,2">
                                 <Border.InputBindings>
                                     <MouseBinding MouseAction="LeftClick" Command="{Binding ToggleCommand}" />
                                 </Border.InputBindings>
@@ -317,44 +383,44 @@
                                         <ColumnDefinition Width="{StaticResource AgentDateWidth}" />
                                         <ColumnDefinition Width="{StaticResource AgentAgentWidth}" />
                                         <ColumnDefinition Width="{StaticResource AgentModelWidth}" />
-                                        <ColumnDefinition Width="{StaticResource AgentNumWidth}" />
-                                        <ColumnDefinition Width="{StaticResource AgentNumWidth}" />
-                                        <ColumnDefinition Width="{StaticResource AgentNumWidth}" />
-                                        <ColumnDefinition Width="{StaticResource AgentNumWidth}" />
-                                        <ColumnDefinition Width="{StaticResource AgentNumWidth}" />
-                                        <ColumnDefinition Width="{StaticResource AgentCostWidth}" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="1" FontWeight="SemiBold" Foreground="{DynamicResource GroupAgentTextBrush}" TextWrapping="Wrap">
+                                    <TextBlock Grid.Column="1" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap">
                                         <Run Text="{Binding Marker, Mode=OneWay}" />
                                         <Run Text=" " />
                                         <Run Text="{Binding Agent, Mode=OneWay}" />
                                     </TextBlock>
-                                    <TextBlock Grid.Column="3" Text="{Binding Summary.InputTokens, StringFormat={}{0:N0}}" TextAlignment="Right" Foreground="{DynamicResource GroupAgentTextBrush}" />
-                                    <TextBlock Grid.Column="4" Text="{Binding Summary.OutputTokens, StringFormat={}{0:N0}}" TextAlignment="Right" Foreground="{DynamicResource GroupAgentTextBrush}" />
-                                    <TextBlock Grid.Column="5" Text="{Binding Summary.CacheCreationTokens, StringFormat={}{0:N0}}" TextAlignment="Right" Foreground="{DynamicResource GroupAgentTextBrush}" />
-                                    <TextBlock Grid.Column="6" Text="{Binding Summary.CacheReadTokens, StringFormat={}{0:N0}}" TextAlignment="Right" Foreground="{DynamicResource GroupAgentTextBrush}" />
-                                    <TextBlock Grid.Column="7" Text="{Binding Summary.TotalTokens, StringFormat={}{0:N0}}" TextAlignment="Right" Foreground="{DynamicResource GroupAgentTextBrush}" />
-                                    <TextBlock Grid.Column="8" Text="{Binding Summary.Cost, StringFormat={}{0:N2}}" TextAlignment="Right" Foreground="{DynamicResource GroupAgentTextBrush}" />
+                                    <TextBlock Grid.Column="3" Text="{Binding Summary.InputTokens, StringFormat={}{0:N0}}" TextAlignment="Right" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock Grid.Column="4" Text="{Binding Summary.OutputTokens, StringFormat={}{0:N0}}" TextAlignment="Right" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock Grid.Column="5" Text="{Binding Summary.CacheCreationTokens, StringFormat={}{0:N0}}" TextAlignment="Right" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock Grid.Column="6" Text="{Binding Summary.CacheReadTokens, StringFormat={}{0:N0}}" TextAlignment="Right" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock Grid.Column="7" Text="{Binding Summary.TotalTokens, StringFormat={}{0:N0}}" TextAlignment="Right" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock Grid.Column="8" Text="{Binding Summary.Cost, StringFormat={}{0:N2}}" TextAlignment="Right" Foreground="{DynamicResource TextPrimaryBrush}" />
                                 </Grid>
                             </Border>
                         </DataTemplate>
 
                         <!-- Level 3: a model under its agent. Model column, full name, wrapped (never trimmed). -->
                         <DataTemplate DataType="{x:Type vm:ModelRowViewModel}">
-                            <Grid Margin="0,3,0,3">
+                            <Grid Margin="10,3,12,3">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="{StaticResource ModelDateWidth}" />
                                     <ColumnDefinition Width="{StaticResource ModelAgentWidth}" />
                                     <ColumnDefinition Width="{StaticResource ModelModelWidth}" />
-                                    <ColumnDefinition Width="{StaticResource ModelNumWidth}" />
-                                    <ColumnDefinition Width="{StaticResource ModelNumWidth}" />
-                                    <ColumnDefinition Width="{StaticResource ModelNumWidth}" />
-                                    <ColumnDefinition Width="{StaticResource ModelNumWidth}" />
-                                    <ColumnDefinition Width="{StaticResource ModelNumWidth}" />
-                                    <ColumnDefinition Width="{StaticResource ModelCostWidth}" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="2" Text="{Binding ModelName}" Margin="20,0,12,0" TextWrapping="Wrap"
-                                           Foreground="{DynamicResource GroupModelTextBrush}" />
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
                                 <TextBlock Grid.Column="3" Text="{Binding InputTokens, StringFormat={}{0:N0}}" TextAlignment="Right"/>
                                 <TextBlock Grid.Column="4" Text="{Binding OutputTokens, StringFormat={}{0:N0}}" TextAlignment="Right"/>
                                 <TextBlock Grid.Column="5" Text="{Binding CacheCreationTokens, StringFormat={}{0:N0}}" TextAlignment="Right"/>
@@ -374,7 +440,7 @@
             <DockPanel>
                 <TextBlock DockPanel.Dock="Right" Text="{Binding ProgressText}" Style="{StaticResource MutedText}" Margin="12,0,0,0" />
                 <ProgressBar DockPanel.Dock="Right" Width="160" Height="8" Margin="12,0,0,0"
-                             IsIndeterminate="True" Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}" />
+                             IsIndeterminate="True" Visibility="{Binding IsViewing, Converter={StaticResource BoolToVisibility}}" />
                 <TextBlock Text="{Binding Status}" VerticalAlignment="Center" />
             </DockPanel>
         </Border>

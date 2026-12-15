@@ -13,7 +13,7 @@ namespace Asalapanlas.CcUsage.Wpf.ViewModels;
 
 public sealed partial class MainViewModel : ObservableObject
 {
-    private readonly IUsageScanService _scanService;
+    private readonly IUsageScanService _viewService;
     private readonly IUsageReportService _reportService;
     private readonly ICcUsageConfigLoader _configLoader;
     private readonly IFileDialogService _dialogs;
@@ -21,9 +21,21 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly string _defaultOutputFolder;
     private readonly string _configPath;
     private readonly List<DayGroupViewModel> _allDays = new();
-    private CancellationTokenSource? _scanCts;
+    private CancellationTokenSource? _viewCts;
     private ScanOutcome? _lastOutcome;
-    private IReadOnlyList<string> _modelGroups = [];
+    private SortColumn? _sortColumn;
+    private SortDirection _sortDirection = SortDirection.None;
+
+    private static readonly (string Label, SortColumn Column)[] SortableColumns =
+    [
+        ("Date", SortColumn.Date),
+        ("Input", SortColumn.Input),
+        ("Output", SortColumn.Output),
+        ("Cache Create", SortColumn.CacheCreate),
+        ("Cache Read", SortColumn.CacheRead),
+        ("Total Tokens", SortColumn.TotalTokens),
+        ("Cost (USD)", SortColumn.Cost),
+    ];
     private bool _suppressSearch;
     private bool _suppressRowRebuild;
     private DateOnly _sinceDate;
@@ -37,7 +49,7 @@ public sealed partial class MainViewModel : ObservableObject
         ThemeService theme,
         string configPath)
     {
-        _scanService = scanService;
+        _viewService = scanService;
         _reportService = reportService;
         _configLoader = configLoader;
         _dialogs = dialogs;
@@ -52,6 +64,7 @@ public sealed partial class MainViewModel : ObservableObject
         _defaultOutputFolder = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
         OutputFilePath = Path.Combine(_defaultOutputFolder, _reportService.BuildFileName(DateTime.Now));
         _theme.ThemeChanged += (_, _) => OnPropertyChanged(nameof(IsDarkTheme));
+        RefreshSortHeaders();
     }
 
     public ObservableCollection<DayGroupViewModel> Days { get; } = new();
@@ -85,17 +98,22 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ScanCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ViewCommand))]
     [NotifyCanExecuteChangedFor(nameof(CancelCommand))]
     [NotifyCanExecuteChangedFor(nameof(ResetCommand))]
     [NotifyCanExecuteChangedFor(nameof(LoadPreviousCommand))]
     [NotifyCanExecuteChangedFor(nameof(BrowseOutputCommand))]
     [NotifyPropertyChangedFor(nameof(CanEditInputs))]
-    private bool _isScanning;
+    private bool _isViewing;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ScanCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ViewCommand))]
     private string _outputFilePath = string.Empty;
+
+    /// <summary>True shows the output file row and saves the result to JSON. False hides the row and skips saving.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ViewCommand))]
+    private bool _saveResult;
 
     [ObservableProperty]
     private string _status = "Ready";
@@ -110,7 +128,7 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasResults))]
     [NotifyPropertyChangedFor(nameof(ShowNoRows))]
-    private bool _hasScanResult;
+    private bool _hasViewResult;
 
     [ObservableProperty]
     private string _sourceLabel = string.Empty;
@@ -119,7 +137,7 @@ public sealed partial class MainViewModel : ObservableObject
     private UsageSummary _summary = UsageSummary.Empty;
 
     [ObservableProperty]
-    private string _scanDuration = "-";
+    private string _viewDuration = "-";
 
     /// <summary>Simple search. Matches the text against every column.</summary>
     [ObservableProperty]
@@ -139,7 +157,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             if (SetProperty(ref _sinceDate, value))
             {
-                ScanCommand.NotifyCanExecuteChanged();
+                ViewCommand.NotifyCanExecuteChanged();
             }
         }
     }
@@ -151,19 +169,19 @@ public sealed partial class MainViewModel : ObservableObject
         {
             if (SetProperty(ref _untilDate, value))
             {
-                ScanCommand.NotifyCanExecuteChanged();
+                ViewCommand.NotifyCanExecuteChanged();
             }
         }
     }
 
-    public bool CanEditInputs => !IsScanning;
+    public bool CanEditInputs => !IsViewing;
 
     public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
 
-    public bool HasResults => HasScanResult;
+    public bool HasResults => HasViewResult;
 
-    /// <summary>True only after a scan or load finished and no rows are visible under the current search.</summary>
-    public bool ShowNoRows => HasScanResult && Days.Count == 0;
+    /// <summary>True only after a view or load finished and no rows are visible under the current search.</summary>
+    public bool ShowNoRows => HasViewResult && Days.Count == 0;
 
     partial void OnSearchTextChanged(string value) => ApplySearch();
 
@@ -219,8 +237,8 @@ public sealed partial class MainViewModel : ObservableObject
         RemoveAdvancedRowCommand.NotifyCanExecuteChanged();
     }
 
-    [RelayCommand(CanExecute = nameof(CanStartScan))]
-    private async Task ScanAsync()
+    [RelayCommand(CanExecute = nameof(CanStartView))]
+    private async Task ViewAsync()
     {
         ErrorMessage = string.Empty;
 
@@ -231,59 +249,64 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
 
-        var outputFolder = Path.GetDirectoryName(OutputFilePath) ?? string.Empty;
-        var outputError = _reportService.ValidateOutputFolder(outputFolder);
-        if (outputError is not null)
+        if (SaveResult)
         {
-            ErrorMessage = outputError;
-            return;
+            var outputFolder = Path.GetDirectoryName(OutputFilePath) ?? string.Empty;
+            var outputError = _reportService.ValidateOutputFolder(outputFolder);
+            if (outputError is not null)
+            {
+                ErrorMessage = outputError;
+                return;
+            }
         }
 
-        _scanCts = new CancellationTokenSource();
-        IsScanning = true;
-        Status = "Scanning...";
+        _viewCts = new CancellationTokenSource();
+        IsViewing = true;
+        Status = "Viewing...";
         ProgressText = "Starting...";
         var stopwatch = Stopwatch.StartNew();
 
         try
         {
-            var settings = await LoadSettingsAsync(_scanCts.Token);
-            _modelGroups = settings.ModelGroups;
+            var settings = await LoadSettingsAsync(_viewCts.Token);
             var request = new UsageScanRequest(SinceDate, UntilDate);
             var progress = new Progress<string>(text => ProgressText = text);
 
-            var outcome = await _scanService.RunAsync(request, settings, progress, _scanCts.Token);
+            var outcome = await _viewService.RunAsync(request, settings, progress, _viewCts.Token);
             stopwatch.Stop();
 
-            // Save before showing: the file is written only after a successful scan.
-            await _reportService.SaveAsync(outcome.RawJson, OutputFilePath, CancellationToken.None);
+            // Save before showing: the file is written only after a successful view.
+            if (SaveResult)
+            {
+                await _reportService.SaveAsync(outcome.RawJson, OutputFilePath, CancellationToken.None);
+            }
 
-            ShowResult(outcome, $"Scanned: {SinceDate:yyyy-MM-dd} to {UntilDate:yyyy-MM-dd}", stopwatch.Elapsed);
-            Status = $"Scan completed. Result saved to {OutputFilePath}";
+            ShowResult(outcome, $"Viewed: {SinceDate:yyyy-MM-dd} to {UntilDate:yyyy-MM-dd}", stopwatch.Elapsed);
+            Status = SaveResult ? $"View completed. Result saved to {OutputFilePath}" : "View completed.";
         }
         catch (OperationCanceledException)
         {
-            Status = "Scan cancelled.";
+            Status = "View cancelled.";
         }
         catch (Exception ex) when (ex is CcUsageException or InvalidDataException or IOException or UnauthorizedAccessException)
         {
             ErrorMessage = ex.Message;
-            Status = "Scan failed.";
+            Status = "View failed.";
         }
         finally
         {
             stopwatch.Stop();
-            _scanCts.Dispose();
-            _scanCts = null;
-            IsScanning = false;
+            _viewCts.Dispose();
+            _viewCts = null;
+            IsViewing = false;
             ProgressText = string.Empty;
         }
     }
 
-    private bool CanStartScan() => !IsScanning && !string.IsNullOrWhiteSpace(OutputFilePath) && ValidateDateRange() is null;
+    private bool CanStartView() => !IsViewing && (!SaveResult || !string.IsNullOrWhiteSpace(OutputFilePath)) && ValidateDateRange() is null;
 
-    [RelayCommand(CanExecute = nameof(IsScanning))]
-    private void Cancel() => _scanCts?.Cancel();
+    [RelayCommand(CanExecute = nameof(IsViewing))]
+    private void Cancel() => _viewCts?.Cancel();
 
     [RelayCommand(CanExecute = nameof(CanEditInputs))]
     private void BrowseOutput()
@@ -306,6 +329,9 @@ public sealed partial class MainViewModel : ObservableObject
         SearchText = string.Empty;
         IsAdvancedOpen = false;
         AdvancedRows.Clear();
+        _sortColumn = null;
+        _sortDirection = SortDirection.None;
+        RefreshSortHeaders();
         _suppressSearch = false;
 
         OutputFilePath = Path.Combine(_defaultOutputFolder, _reportService.BuildFileName(DateTime.Now));
@@ -328,7 +354,7 @@ public sealed partial class MainViewModel : ObservableObject
         try
         {
             var outcome = await _reportService.LoadAsync(path, CancellationToken.None);
-            _modelGroups = (await LoadSettingsAsync(CancellationToken.None)).ModelGroups;
+            await LoadSettingsAsync(CancellationToken.None);
             ShowResult(outcome, $"Loaded from previous result: {path}", null);
             Status = $"Loaded previous result from {path}";
         }
@@ -369,8 +395,8 @@ public sealed partial class MainViewModel : ObservableObject
     {
         _lastOutcome = outcome;
         SourceLabel = source;
-        ScanDuration = duration is { } d ? $"{d.TotalSeconds:0.0} s" : "-";
-        HasScanResult = true;
+        ViewDuration = duration is { } d ? $"{d.TotalSeconds:0.0} s" : "-";
+        HasViewResult = true;
 
         BuildDays(outcome.Report);
         ApplySearch();
@@ -402,25 +428,74 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         var query = CurrentQuery();
-        var visible = new List<FilteredDay>();
-
-        Days.Clear();
+        var filtered = new List<(DayGroupViewModel Group, FilteredDay Day)>();
         foreach (var group in _allDays)
         {
             var (filteredDay, _) = SearchTree.Filter(group.Source, query);
-            if (filteredDay is null)
+            if (filteredDay is not null)
             {
-                continue;
+                filtered.Add((group, filteredDay));
             }
+        }
 
-            group.Refresh(filteredDay, _modelGroups);
-            visible.Add(filteredDay);
+        // Filter first, then order the visible days, so both apply to the same result.
+        var ordered = DaySorter.Sort(filtered.Select(f => f.Day), _sortColumn, _sortDirection);
+        var groupByPeriod = filtered.ToDictionary(f => f.Day.Day, f => f.Group, ReferenceEqualityComparer.Instance);
+
+        Days.Clear();
+        foreach (var day in ordered)
+        {
+            var group = groupByPeriod[day.Day];
+            group.Refresh(day);
             Days.Add(group);
         }
 
-        Summary = UsageSummaryCalculator.Calculate(visible);
+        Summary = UsageSummaryCalculator.Calculate(ordered);
         OnPropertyChanged(nameof(ShowNoRows));
         RebuildRows();
+    }
+
+    /// <summary>
+    /// Header click on a numeric column. Cycles None, Asc, Desc, None. Only one column is active at a time, so
+    /// clicking another column resets the previous one.
+    /// </summary>
+    [RelayCommand]
+    private void Sort(SortColumn column)
+    {
+        if (_sortColumn == column)
+        {
+            _sortDirection = _sortDirection switch
+            {
+                SortDirection.None => SortDirection.Asc,
+                SortDirection.Asc => SortDirection.Desc,
+                _ => SortDirection.None
+            };
+        }
+        else
+        {
+            _sortColumn = column;
+            _sortDirection = SortDirection.Asc;
+        }
+
+        if (_sortDirection == SortDirection.None)
+        {
+            _sortColumn = null;
+        }
+
+        RefreshSortHeaders();
+        ApplySearch();
+    }
+
+    /// <summary>Header items for the numeric columns, in table order. Only the active column has a direction.</summary>
+    public ObservableCollection<SortHeaderItem> SortHeaders { get; } = new();
+
+    private void RefreshSortHeaders()
+    {
+        SortHeaders.Clear();
+        foreach (var (label, column) in SortableColumns)
+        {
+            SortHeaders.Add(new SortHeaderItem(label, column, _sortColumn == column ? _sortDirection : SortDirection.None));
+        }
     }
 
     // Changes many days at once, so the row list is rebuilt a single time at the end.
@@ -484,10 +559,10 @@ public sealed partial class MainViewModel : ObservableObject
         _lastOutcome = null;
         _allDays.Clear();
         Days.Clear();
-        HasScanResult = false;
+        HasViewResult = false;
         SourceLabel = string.Empty;
         Summary = UsageSummary.Empty;
-        ScanDuration = "-";
+        ViewDuration = "-";
         RebuildRows();
     }
 }

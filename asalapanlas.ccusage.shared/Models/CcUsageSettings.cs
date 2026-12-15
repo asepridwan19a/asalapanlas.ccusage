@@ -29,9 +29,5 @@ namespace Asalapanlas.CcUsage.Shared.Models
         /// <summary>Settings for merging commandcode.ai logs into the scan result. Enabled by default.</summary>
         [JsonPropertyName("commandCode")]
         public CommandCodeSettings CommandCode { get; init; } = new();
-
-        /// <summary>Names of model groups, such as "Local AI". Only a model name whose text before the first '/' is listed here is split into group and model for display.</summary>
-        [JsonPropertyName("modelGroups")]
-        public IReadOnlyList<string> ModelGroups { get; init; } = [];
     }
 }

@@ -20,7 +20,7 @@ public sealed class SearchTreeTests
                 Agent = "copilot",
                 ModelBreakdowns =
                 [
-                    new ModelBreakdown { ModelName = "Mitrais IPS Gateway/claude-haiku-5-5", OutputTokens = 27871, Cost = 1.49 },
+                    new ModelBreakdown { ModelName = "claude-haiku-5-5", OutputTokens = 27871, Cost = 1.49 },
                     new ModelBreakdown { ModelName = "deepseek/deepseek-v4-pro", OutputTokens = 11326, Cost = 0.08 }
                 ]
             }

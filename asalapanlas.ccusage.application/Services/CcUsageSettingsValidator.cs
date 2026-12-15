@@ -33,15 +33,6 @@ namespace Asalapanlas.CcUsage.Application.Services
                 return "timezone must be an IANA name such as Asia/Jakarta.";
             }
 
-            foreach (var group in settings.ModelGroups ?? [])
-            {
-                // A '/' in a group name would make the split ambiguous, so it is rejected.
-                if (string.IsNullOrWhiteSpace(group) || group.Contains('/'))
-                {
-                    return $"modelGroups entry '{group}' must be a non-empty name without '/'.";
-                }
-            }
-
             foreach (var argument in settings.ExtraArguments ?? [])
             {
                 if (!FlagPattern().IsMatch(argument ?? string.Empty))

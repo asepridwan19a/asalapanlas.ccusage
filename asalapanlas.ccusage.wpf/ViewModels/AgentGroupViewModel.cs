@@ -30,12 +30,12 @@ public sealed partial class AgentGroupViewModel : ObservableObject
     public event EventHandler? ExpandedChanged;
 
     /// <summary>Replaces the visible model rows and the summary with the result of the current filters.</summary>
-    public void Refresh(FilteredAgent filtered, IReadOnlyList<string> modelGroups)
+    public void Refresh(FilteredAgent filtered)
     {
         Models.Clear();
         foreach (var model in filtered.Models)
         {
-            Models.Add(new ModelRowViewModel(model, modelGroups));
+            Models.Add(new ModelRowViewModel(model));
         }
 
         Summary = UsageSummaryCalculator.ForAgent(filtered);

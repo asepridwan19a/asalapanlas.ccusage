@@ -5,7 +5,6 @@
   "breakdown": true,
   "byAgent": true,
   "extraArguments": [],
-  "modelGroups": [],
   "commandCode": {
     "enabled": true,
     "projectsPath": ""

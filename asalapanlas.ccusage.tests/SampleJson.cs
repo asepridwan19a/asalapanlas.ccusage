@@ -18,7 +18,7 @@ internal static class SampleJson
               "cacheReadTokens": 0,
               "cost": 2.1821195,
               "inputTokens": 4207334,
-              "modelName": "Mitrais IPS Gateway/claude-haiku-5-5",
+              "modelName": "claude-haiku-5-5",
               "outputTokens": 31381
             },
             {
@@ -31,7 +31,7 @@ internal static class SampleJson
               "outputTokens": 165
             }
           ],
-          "modelsUsed": [ "Mitrais IPS Gateway/claude-haiku-5-5", "claude-haiku-5-5" ],
+          "modelsUsed": [ "claude-haiku-5-5", "claude-haiku-5-5" ],
           "outputTokens": 31546,
           "period": "2026-12-01",
           "totalCost": 2.18381447,
@@ -49,11 +49,11 @@ internal static class SampleJson
               "cacheReadTokens": 0,
               "cost": 0.66149100,
               "inputTokens": 1294067,
-              "modelName": "Mitrais IPS Gateway/claude-haiku-5-5",
+              "modelName": "claude-haiku-5-5",
               "outputTokens": 5783
             }
           ],
-          "modelsUsed": [ "Mitrais IPS Gateway/claude-haiku-5-5" ],
+          "modelsUsed": [ "claude-haiku-5-5" ],
           "outputTokens": 5783,
           "period": "2026-12-02",
           "totalCost": 0.661491,
